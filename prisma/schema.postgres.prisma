@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  role          String    @default("USER")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  loans         Loan[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Book {
+  id            String         @id @default(cuid())
+  title         String
+  author        String
+  isbn          String?        @unique
+  year          Int?
+  category      String
+  tags          String         @default("")
+  shelf         String
+  coverUrl      String?
+  description   String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  copies        BookCopy[]
+  aiSuggestions AiSuggestion[]
+}
+
+model BookCopy {
+  id        String   @id @default(cuid())
+  barcode   String   @unique
+  status    String   @default("AVAILABLE")
+  condition String   @default("GOOD")
+  bookId    String
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  loans     Loan[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Patron {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  loans     Loan[]
+}
+
+model Loan {
+  id         String    @id @default(cuid())
+  copyId     String
+  copy       BookCopy  @relation(fields: [copyId], references: [id], onDelete: Cascade)
+  patronId   String
+  patron     Patron    @relation(fields: [patronId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status     String    @default("ACTIVE")
+  checkoutAt DateTime  @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+  notes      String?
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  entity     String
+  entityId   String
+  actorEmail String
+  metadata   String   @default("{}")
+  createdAt  DateTime @default(now())
+}
+
+model AiSuggestion {
+  id         String   @id @default(cuid())
+  type       String
+  input      String
+  output     String
+  confidence Float    @default(0.8)
+  status     String   @default("PROPOSED")
+  actorEmail String
+  bookId     String?
+  book       Book?    @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+}
