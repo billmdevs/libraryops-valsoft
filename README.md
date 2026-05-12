@@ -48,19 +48,12 @@ Production access is controlled by environment variables:
 - `USER_EMAILS` gives named user access.
 - `ALLOWED_EMAIL_DOMAINS` allows a whole domain as `USER`.
 
-For the Valsoft review, `p.simpson@valsoftcorp.com` is configured as a `USER`, and the `valsoftcorp.com` domain is allowed as `USER` access.
 
 ## Authentication
 
 Production currently exposes GitHub SSO only. Demo login is disabled in production with `DEMO_AUTH=false`, so visitors cannot enter the app through a public demo shortcut.
 
 The code also includes conditional Google and Facebook SSO providers. They appear on the login page only if the matching provider credentials are added to the environment. Magic-link email sign-in is not part of the current production flow.
-
-GitHub OAuth callback:
-
-```text
-https://libraryops-valsoft.vercel.app/api/auth/callback/github
-```
 
 ## AI Features
 
@@ -199,25 +192,6 @@ npm run test
 npm run build
 ```
 
-The production login page was also smoke-tested after the latest deploy to confirm it shows GitHub SSO and no demo-user fallback.
-
-## Deploy To Vercel
-
-Required production environment variables:
-
-```bash
-DATABASE_URL="postgresql://..."
-AUTH_SECRET="generated-secret"
-AUTH_GITHUB_ID="..."
-AUTH_GITHUB_SECRET="..."
-ADMIN_EMAILS="billmdevs@gmail.com,billmorrissonjr@gmail.com"
-USER_EMAILS="p.simpson@valsoftcorp.com"
-ALLOWED_EMAIL_DOMAINS="valsoftcorp.com"
-DEMO_AUTH="false"
-AUTH_TRUST_HOST="true"
-OPENAI_API_KEY=""
-OPENAI_MODEL="gpt-4.1-mini"
-```
 
 Deployment command:
 
