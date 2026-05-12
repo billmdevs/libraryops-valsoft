@@ -244,7 +244,3 @@ That command pushes the Postgres Prisma schema, generates Prisma Client, and bui
 7. Open the AI page and generate an AI Cataloger suggestion.
 8. Approve the suggestion to create a book.
 9. Sign in as admin to show the audit trail and admin-only controls.
-
-## Interview Positioning
-
-I treated the assignment as miniature vertical-market software rather than a single CRUD screen. The result covers the required library workflows while adding the product qualities that matter in operational software: secure access, role boundaries, copy-level modeling, auditability, deployment, and AI features that assist users without silently changing data.
