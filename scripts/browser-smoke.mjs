@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -7,6 +7,7 @@ const chromePath =
   process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const baseUrl = process.env.SMOKE_BASE_URL || "http://localhost:3000";
 const port = Number(process.env.SMOKE_CHROME_PORT || 9223);
+const screenshotDir = process.env.SMOKE_SCREENSHOT_DIR;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -83,6 +84,12 @@ async function createBrowser() {
   await client.send("Page.enable");
   await client.send("Runtime.enable");
   await client.send("Network.enable");
+  await client.send("Emulation.setDeviceMetricsOverride", {
+    width: Number(process.env.SMOKE_VIEWPORT_WIDTH || 1440),
+    height: Number(process.env.SMOKE_VIEWPORT_HEIGHT || 1000),
+    deviceScaleFactor: 1,
+    mobile: false
+  });
 
   async function close() {
     client.ws.close();
@@ -109,6 +116,13 @@ async function evalValue(client, expression) {
 async function goto(client, pathname) {
   await client.send("Page.navigate", { url: `${baseUrl}${pathname}` });
   await sleep(900);
+}
+
+async function screenshot(client, name) {
+  if (!screenshotDir) return;
+  await mkdir(screenshotDir, { recursive: true });
+  const result = await client.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
+  await writeFile(path.join(screenshotDir, `${name}.png`), Buffer.from(result.data, "base64"));
 }
 
 async function text(client) {
@@ -157,6 +171,7 @@ async function run() {
     assert(body.includes("Continue as user"), "Local user demo login is not visible.");
 
     await login(client, "user");
+    await screenshot(client, "dashboard-user");
     body = await text(client);
     let nav = await navText(client);
     assert(body.includes("Circulation"), "User should see circulation.");
@@ -169,6 +184,7 @@ async function run() {
     assert(!body.includes("The Pragmatic Programmer"), "Overdue search should not include unrelated available books.");
 
     await goto(client, "/catalog?q=foundation series");
+    await screenshot(client, "catalog-foundation-search");
     body = await text(client);
     assert(body.includes("Foundation"), "Foundation series search should find the seeded Foundation book.");
 
@@ -186,6 +202,7 @@ async function run() {
     assert(body.includes("Show all catalog books"), "Empty searches should offer a way back to the full catalog.");
 
     await goto(client, "/circulation");
+    await screenshot(client, "circulation-user");
     await click(
       client,
       `(() => {

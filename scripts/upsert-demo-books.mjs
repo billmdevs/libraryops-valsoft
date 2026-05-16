@@ -45,18 +45,26 @@ const demoBooks = [
 async function main() {
   for (const book of demoBooks) {
     const { barcode, ...data } = book;
-    await prisma.book.upsert({
+    const savedBook = await prisma.book.upsert({
       where: { isbn: data.isbn },
       update: data,
       create: {
-        ...data,
-        copies: {
-          create: {
-            barcode,
-            status: "AVAILABLE",
-            condition: "GOOD"
-          }
-        }
+        ...data
+      }
+    });
+
+    await prisma.bookCopy.upsert({
+      where: { barcode },
+      update: {
+        bookId: savedBook.id,
+        status: "AVAILABLE",
+        condition: "GOOD"
+      },
+      create: {
+        barcode,
+        bookId: savedBook.id,
+        status: "AVAILABLE",
+        condition: "GOOD"
       }
     });
   }

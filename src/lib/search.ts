@@ -18,6 +18,7 @@ export type SearchableBook = {
   category: string;
   tags: string;
   shelf: string;
+  description?: string | null;
   copies: {
     status: string;
     loans?: { status: string; dueAt: Date }[];
@@ -77,13 +78,26 @@ export function searchableText(book: {
   category: string;
   tags: string;
   shelf: string;
+  description?: string | null;
 }) {
-  return [book.title, book.author, book.isbn, book.category, book.tags, book.shelf].filter(Boolean).join(" ").toLowerCase();
+  return [book.title, book.author, book.isbn, book.category, book.tags, book.shelf, book.description]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s:-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function bookMatchesFilters(book: SearchableBook, filters: SearchFilters, now = new Date()) {
   const q = filters.q.toLowerCase();
-  const textMatch = !q || searchableText(book).includes(q);
+  const searchable = searchableText(book);
+  const query = q
+    .replace(/[^\p{L}\p{N}\s:-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const queryTokens = query.split(" ").filter(Boolean);
+  const textMatch = !query || searchable.includes(query) || queryTokens.every((token) => searchable.includes(token));
   const categoryMatch = !filters.category || book.category.toLowerCase().includes(filters.category.toLowerCase());
   const tagMatch =
     !filters.tag ||

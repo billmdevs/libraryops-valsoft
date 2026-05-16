@@ -43,18 +43,18 @@ export default async function LoginPage() {
           A vertical SaaS interpretation of the Valsoft library assignment: authenticated users can browse the catalog,
           borrow books, and return their loans while admins retain catalog, audit, and AI-assisted operations.
         </p>
-        <div className="grid-3" style={{ margin: "24px 0" }}>
-          <div className="panel">
+        <div className="feature-strip">
+          <div className="feature-tile">
             <ShieldCheck />
             <h3>Role protected</h3>
             <p className="lede">Admin and user permissions keep borrower access separate from operational controls.</p>
           </div>
-          <div className="panel">
+          <div className="feature-tile">
             <BookOpenCheck />
             <h3>Account-based loans</h3>
             <p className="lede">Borrowing is tied to the signed-in user account, with copy-level availability.</p>
           </div>
-          <div className="panel">
+          <div className="feature-tile">
             <Sparkles />
             <h3>Human-approved AI</h3>
             <p className="lede">Admin AI tools help with catalog enrichment and collection insights without bypassing permissions.</p>
