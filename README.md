@@ -1,6 +1,6 @@
 # LibraryOps
 
-LibraryOps is a deployed implementation of the Valsoft Mini Library Management System assignment. I treated the prompt as a compact vertical SaaS product for an online library: authenticated access, catalog management, copy-level borrowing, role boundaries, auditability, and practical AI assistance.
+LibraryOps is a focused implementation of the Valsoft Mini Library Management System assignment. It prioritizes correctness first: book CRUD, copy-level inventory, borrower checkout/checkin, search, authentication, role boundaries, auditability, and a small set of AI-assisted admin workflows.
 
 Live app:
 
@@ -8,60 +8,29 @@ Live app:
 https://libraryops-valsoft.vercel.app
 ```
 
-## What Is Implemented
+## Implemented Features
 
-- Book CRUD with title, author, ISBN, year, category, tags, shelf, cover URL, and description.
-- Physical copy management, including barcode, condition, and availability status.
-- Account-based checkout and checkin. A signed-in user borrows available copies to their own account and can return their own active loans.
-- Search across title, author, ISBN, category, tags, shelf, and simple natural phrases such as checked-out or available books.
-- Dashboard metrics for titles, copies, available copies, active loans, overdue loans, and collection health.
-- GitHub SSO in production, with allowlisted access.
-- Two production roles: `ADMIN` and `USER`.
-- Admin-only audit trail for catalog, copy, circulation, seed, and AI-suggestion events.
-- Seeded demo data for local and production testing.
-- Vercel deployment backed by managed Postgres.
-- SQLite local setup for fast reviewer setup.
-
-## Roles And Access
-
-The deployed app intentionally uses two roles so reviewers can test the online-library flow without confusion.
-
-`ADMIN`
-
-- Can manage the catalog and copies.
-- Can check out and check in books.
-- Can delete books.
-- Can view the audit trail.
-
-`USER`
-
-- Can search and browse the catalog.
-- Can add and edit catalog records.
-- Can check out available books to their own account.
-- Can check in their own active loans.
-- Can use the AI workbench.
-- Cannot view the admin audit page or delete books.
-
-Production access is controlled by environment variables:
-
-- `ADMIN_EMAILS` gives admin access.
-- `USER_EMAILS` gives named user access.
-- `ALLOWED_EMAIL_DOMAINS` allows a whole domain as `USER`.
-
-
-## Authentication
-
-Production currently exposes GitHub SSO only. Demo login is disabled in production with `DEMO_AUTH=false`, so visitors cannot enter the app through a public demo shortcut.
-
-The code also includes conditional Google and Facebook SSO providers. They appear on the login page only if the matching provider credentials are added to the environment. Magic-link email sign-in is not part of the current production flow.
+- Book CRUD for admins: title, author, ISBN, year, category, tags, shelf, cover URL, and description.
+- Physical copy management with barcode, condition, and availability status.
+- Borrower checkout/checkin tied to the signed-in user account.
+- Transaction-safe circulation: a copy is claimed atomically before a loan is created.
+- Search by title, author, ISBN, category, tag, shelf, availability, checked-out state, and overdue state.
+- Dashboard metrics for titles, copies, active loans, overdue loans, and collection health.
+- GitHub SSO in production with an allowlist/domain allowlist.
+- Two-role permission model:
+  - `ADMIN`: catalog, copies, AI cataloging, audit trail, delete controls.
+  - `USER`: browse/search catalog, check out available books, return their own loans.
+- Admin-only audit trail for catalog, copy, circulation, seed, and AI approval events.
+- AI workbench for admins with stored suggestions and explicit approval.
+- SQLite local setup and Postgres production setup.
 
 ## AI Features
 
-The AI workbench is implemented at `/ai` and is available to signed-in `ADMIN` and `USER` accounts.
+The AI features are intentionally operational rather than decorative.
 
 ### AI Cataloger
 
-Users can paste a title, ISBN, notes, or acquisition text. LibraryOps returns a structured metadata suggestion with:
+Admins can paste acquisition notes, ISBN/title text, or rough book details. LibraryOps returns structured catalog metadata:
 
 - title
 - author
@@ -74,11 +43,11 @@ Users can paste a title, ISBN, notes, or acquisition text. LibraryOps returns a 
 - confidence score
 - rationale
 
-The suggestion does not mutate the catalog automatically. The user sees a human-approval step and explicitly chooses whether to create the book from the proposed metadata.
+AI suggestions are stored in the database first. They do not mutate the catalog until an admin explicitly approves them. Approved suggestions create a book, create the first physical copy, update the suggestion status, and write an audit event.
 
 ### Collection Intelligence Brief
 
-The dashboard and AI page generate a collection brief from live application metrics:
+The dashboard and AI page summarize live collection metrics:
 
 - total titles
 - total copies
@@ -87,48 +56,56 @@ The dashboard and AI page generate a collection brief from live application metr
 - low-availability categories
 - recommended actions
 
-This is designed as practical operational AI: it summarizes collection pressure and proposes actions without replacing user judgment.
+### Natural-Language Search Planner
 
-### Natural Language Search Planner
-
-The AI page includes a natural-language search planner. A user can enter a phrase such as:
+Admins can enter phrases such as:
 
 ```text
 show checked out AI books
 ```
 
-LibraryOps translates it into safe structured filters, explains the rationale, and provides a link to open the matching catalog search.
+LibraryOps converts the phrase into structured filters and links to the matching catalog search.
 
 ### Mock AI Fallback
 
-If `OPENAI_API_KEY` is not configured, the AI Cataloger still works in deterministic demo mode. This keeps the interview flow clickable and testable without requiring reviewers to provide an API key.
+If `OPENAI_API_KEY` is not configured, LibraryOps uses a deterministic fallback suggestion so the demo remains testable without external API credentials. If an OpenAI key is configured, responses are validated with Zod before use.
 
-When `OPENAI_API_KEY` is configured, LibraryOps calls the OpenAI Responses API and validates the returned metadata against a Zod schema before using it.
+## Roles And Permissions
 
-## Extra Product Features
+`ADMIN`
 
-These are beyond the basic CRUD requirement:
+- Add, edit, and delete books.
+- Add physical copies.
+- Check out and check in books.
+- View all active and returned loans.
+- Use AI cataloging tools.
+- View audit logs.
 
-- Copy-level inventory instead of a single book availability flag.
-- Account-owned borrowing, so regular users can test as real online library customers.
-- Role-based navigation and server-side permission checks.
-- Audit logs for important mutations.
-- AI suggestion history.
-- Hosted production deployment with persistent Postgres storage.
-- Separate local SQLite and Vercel Postgres Prisma schemas.
-- Tests for roles, OAuth allowlisting, AI fallback/schema validation, and search parsing.
+`USER`
 
-## Tech Stack
+- Browse and search the catalog.
+- Check out available copies to their own account.
+- Check in their own active loans.
+- View their own active and returned loans.
+- Cannot add/edit/delete catalog records.
+- Cannot view audit logs.
+- Cannot approve AI catalog changes.
 
-- Next.js App Router
-- TypeScript
-- Prisma
-- SQLite locally
-- Postgres on Vercel
-- Auth.js / NextAuth
-- Tailwind CSS
-- OpenAI API integration with mock fallback
-- Vitest
+## Authentication
+
+Production currently exposes GitHub SSO. Access is allowlisted by email/domain:
+
+- `ADMIN_EMAILS`
+- `USER_EMAILS`
+- `ALLOWED_EMAIL_DOMAINS`
+
+Demo credential login exists only for local review when `DEMO_AUTH=true`. Production keeps `DEMO_AUTH=false`.
+
+GitHub callback URL:
+
+```text
+https://libraryops-valsoft.vercel.app/api/auth/callback/github
+```
 
 ## Run Locally
 
@@ -146,18 +123,16 @@ Open:
 http://localhost:3000
 ```
 
-For local testing without OAuth credentials, set:
+For local testing without SSO credentials:
 
 ```bash
 DEMO_AUTH="true"
 ```
 
-Local demo accounts are then shown on the login page:
+Local demo accounts:
 
 - `admin@libraryops.test`
 - `user@libraryops.test`
-
-Production keeps `DEMO_AUTH=false`.
 
 ## Environment Variables
 
@@ -179,11 +154,11 @@ OPENAI_API_KEY=""
 OPENAI_MODEL="gpt-4.1-mini"
 ```
 
-Only providers with configured credentials appear on the login screen.
+Only SSO providers with configured credentials appear on the login screen.
 
 ## Verification
 
-These commands pass in the current implementation:
+Run:
 
 ```bash
 npm run lint
@@ -192,23 +167,74 @@ npm run test
 npm run build
 ```
 
+<<<<<<< HEAD
+=======
+With the local dev server running, run:
 
-Deployment command:
+```bash
+npm run smoke:browser
+```
+
+The test suite covers:
+
+- role permissions
+- OAuth allowlisting
+- search parsing and matching
+- server-side form validation
+- AI fallback and schema validation
+
+The browser smoke test launches headless Chrome against a running local app. It verifies demo login, user/admin navigation, overdue search, checkout/checkin, AI page access, and audit events.
+
+To add or refresh the extra recognizable demo titles without resetting the database:
+
+```bash
+npm run db:upsert-demo-books
+```
+
+## Deploy To Vercel
+
+Required production variables:
+
+```bash
+DATABASE_URL="postgresql://..."
+AUTH_SECRET="generated-secret"
+AUTH_GITHUB_ID="..."
+AUTH_GITHUB_SECRET="..."
+ADMIN_EMAILS="billmdevs@gmail.com,billmorrissonjr@gmail.com"
+USER_EMAILS="p.simpson@valsoftcorp.com"
+ALLOWED_EMAIL_DOMAINS="valsoftcorp.com"
+DEMO_AUTH="false"
+AUTH_TRUST_HOST="true"
+OPENAI_API_KEY=""
+OPENAI_MODEL="gpt-4.1-mini"
+```
+>>>>>>> 10aebd6 (Proper modifs)
+
+Deploy:
 
 ```bash
 npm run deploy
 ```
 
-The Vercel build uses:
+Vercel runs:
 
 ```bash
 npm run build:vercel
 ```
 
-That command pushes the Postgres Prisma schema, generates Prisma Client, and builds Next.js.
+## Demo Flow
 
-## Suggested Demo Flow
+1. Sign in as admin.
+2. Show dashboard metrics and collection brief.
+3. Search the catalog, including checked-out and overdue examples.
+4. Add a book and first copy.
+5. Open a book detail page and add another copy.
+6. Sign in as a user and check out an available copy.
+7. Check the same copy back in.
+8. Sign in as admin and review the audit trail.
+9. Use AI Cataloger, approve a stored suggestion, and confirm the new book appears in the catalog.
 
+<<<<<<< HEAD
 1. Sign in with GitHub SSO.
 2. Show the dashboard metrics and Collection Intelligence Brief.
 3. Search the catalog.
@@ -218,3 +244,8 @@ That command pushes the Postgres Prisma schema, generates Prisma Client, and bui
 7. Open the AI page and generate an AI Cataloger suggestion.
 8. Approve the suggestion to create a book.
 9. Sign in as admin to show the audit trail and admin-only controls.
+=======
+## Product Notes
+
+The app keeps the assignment small enough to review while still demonstrating product judgment: users can borrow books, admins control inventory, circulation is transaction-safe, AI suggestions require approval, and important state changes are auditable.
+>>>>>>> 10aebd6 (Proper modifs)

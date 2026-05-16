@@ -71,8 +71,8 @@ export default async function DashboardPage() {
           </p>
           <div className="badge-row">
             <span className="badge">CRUD complete</span>
-            <span className="badge">SSO-ready auth</span>
-            <span className="badge">AI demo mode</span>
+            <span className="badge">SSO auth</span>
+            <span className="badge">Admin AI tools</span>
             <span className="badge">Audit trail</span>
           </div>
         </article>

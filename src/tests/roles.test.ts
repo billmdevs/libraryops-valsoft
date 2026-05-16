@@ -7,9 +7,10 @@ describe("role permissions", () => {
     expect(can("USER", "deleteBooks")).toBe(false);
   });
 
-  it("allows users to borrow and return books without admin permissions", () => {
+  it("allows users to borrow and return books without catalog-admin permissions", () => {
     expect(can("USER", "manageLoans")).toBe(true);
-    expect(can("USER", "manageBooks")).toBe(true);
+    expect(can("USER", "manageBooks")).toBe(false);
+    expect(can("USER", "useAi")).toBe(false);
     expect(can("USER", "viewAudit")).toBe(false);
   });
 

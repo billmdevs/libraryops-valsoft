@@ -10,9 +10,9 @@ export const demoUsers = [
 const permissions = {
   manageUsers: ["ADMIN"],
   deleteBooks: ["ADMIN"],
-  manageBooks: ["ADMIN", "USER"],
+  manageBooks: ["ADMIN"],
   manageLoans: ["ADMIN", "USER"],
-  useAi: ["ADMIN", "USER"],
+  useAi: ["ADMIN"],
   viewAudit: ["ADMIN"],
   viewCatalog: ["ADMIN", "USER"]
 } satisfies Record<string, Role[]>;

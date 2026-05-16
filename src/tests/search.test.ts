@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSearchQuery, planNaturalLanguageSearch, searchableText } from "@/lib/search";
+import { bookMatchesFilters, parseSearchQuery, planNaturalLanguageSearch, searchableText } from "@/lib/search";
 
 describe("search planning", () => {
   it("detects availability phrases", () => {
@@ -26,5 +26,21 @@ describe("search planning", () => {
     });
     expect(text).toContain("marty cagan");
     expect(text).toContain("prod-c3");
+  });
+
+  it("applies category, tag, and overdue filters to books", () => {
+    const now = new Date("2026-05-12T12:00:00Z");
+    const book = {
+      title: "Thinking in Systems",
+      author: "Donella Meadows",
+      isbn: "9781603580557",
+      category: "Operations",
+      tags: "systems,operations",
+      shelf: "OPS-B2",
+      copies: [{ status: "CHECKED_OUT", loans: [{ status: "ACTIVE", dueAt: new Date("2026-05-01T12:00:00Z") }] }]
+    };
+
+    expect(bookMatchesFilters(book, parseSearchQuery("overdue category:operations tag:systems"), now)).toBe(true);
+    expect(bookMatchesFilters(book, parseSearchQuery("overdue category:product"), now)).toBe(false);
   });
 });

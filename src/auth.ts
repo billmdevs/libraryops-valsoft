@@ -4,7 +4,6 @@ import Credentials from "next-auth/providers/credentials";
 import Facebook from "next-auth/providers/facebook";
 import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
-import Nodemailer from "next-auth/providers/nodemailer";
 import { prisma } from "@/lib/db";
 import { demoUsers, isAllowedOauthEmail, normalizeRole, roleForEmail } from "@/lib/roles";
 
@@ -33,15 +32,6 @@ if (process.env.AUTH_FACEBOOK_ID && process.env.AUTH_FACEBOOK_SECRET) {
     Facebook({
       clientId: process.env.AUTH_FACEBOOK_ID,
       clientSecret: process.env.AUTH_FACEBOOK_SECRET
-    })
-  );
-}
-
-if (process.env.EMAIL_SERVER && process.env.EMAIL_FROM) {
-  providers.push(
-    Nodemailer({
-      server: process.env.EMAIL_SERVER,
-      from: process.env.EMAIL_FROM
     })
   );
 }
@@ -76,6 +66,7 @@ if (process.env.DEMO_AUTH === "true") {
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
   providers,
+  secret: process.env.AUTH_SECRET ?? (process.env.NODE_ENV === "production" ? undefined : "local-dev-secret"),
   pages: {
     signIn: "/login"
   },
@@ -84,7 +75,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   callbacks: {
     signIn({ user, account }) {
-      if (["github", "google", "facebook", "nodemailer"].includes(account?.provider ?? "")) {
+      if (["github", "google", "facebook"].includes(account?.provider ?? "")) {
         return isAllowedOauthEmail(user.email);
       }
 

@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
+process.env.DATABASE_URL ??= "file:./dev.db";
+
 const prisma = new PrismaClient();
 
 const users = [
@@ -62,6 +64,28 @@ const books = [
     shelf: "BIZ-E5",
     coverUrl: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80",
     description: "A framework for validated learning and iterative product development."
+  },
+  {
+    title: "Foundation",
+    author: "Isaac Asimov",
+    isbn: "9780553293357",
+    year: 1951,
+    category: "Science Fiction",
+    tags: "science-fiction,foundation,classic,series",
+    shelf: "FIC-A1",
+    coverUrl: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=900&q=80",
+    description: "The first book in Asimov's Foundation series, following psychohistory and the fall of empire."
+  },
+  {
+    title: "Batman: The Long Halloween",
+    author: "Jeph Loeb, Tim Sale",
+    isbn: "9781401232597",
+    year: 1996,
+    category: "Graphic Novel",
+    tags: "batman,graphic-novel,comics,mystery",
+    shelf: "GN-B1",
+    coverUrl: "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?auto=format&fit=crop&w=900&q=80",
+    description: "A landmark Batman mystery following a year-long case across Gotham's criminal underworld."
   }
 ];
 

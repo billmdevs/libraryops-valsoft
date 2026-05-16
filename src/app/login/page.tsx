@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import {
   demoLoginAction,
-  emailLoginAction,
   facebookLoginAction,
   githubLoginAction,
   googleLoginAction
@@ -14,7 +13,6 @@ export default async function LoginPage() {
   const session = await auth();
   if (session?.user) redirect("/dashboard");
   const demoAuthEnabled = process.env.DEMO_AUTH === "true";
-  const emailEnabled = Boolean(process.env.EMAIL_SERVER && process.env.EMAIL_FROM);
   const oauthProviders = [
     {
       id: "github",
@@ -43,7 +41,7 @@ export default async function LoginPage() {
         <h1>LibraryOps</h1>
         <p className="lede">
           A vertical SaaS interpretation of the Valsoft library assignment: authenticated users can browse the catalog,
-          borrow books, return their loans, and use AI-assisted discovery while admins retain operational controls.
+          borrow books, and return their loans while admins retain catalog, audit, and AI-assisted operations.
         </p>
         <div className="grid-3" style={{ margin: "24px 0" }}>
           <div className="panel">
@@ -59,7 +57,7 @@ export default async function LoginPage() {
           <div className="panel">
             <Sparkles />
             <h3>Human-approved AI</h3>
-            <p className="lede">AI helps with catalog enrichment and collection insights without bypassing permissions.</p>
+            <p className="lede">Admin AI tools help with catalog enrichment and collection insights without bypassing permissions.</p>
           </div>
         </div>
         {oauthProviders.length ? (
@@ -79,19 +77,6 @@ export default async function LoginPage() {
             <p className="lede">Add provider credentials for GitHub, Google, or Facebook to enable secure login.</p>
           </div>
         )}
-
-        {emailEnabled ? (
-          <form action={emailLoginAction} className="email-login-form">
-            <label>
-              Work email
-              <input name="email" type="email" placeholder="p.simpson@valsoftcorp.com" required />
-            </label>
-            <button className="secondary-button" type="submit">
-              <LogIn size={18} />
-              Continue with email
-            </button>
-          </form>
-        ) : null}
 
         {demoAuthEnabled ? (
           <div className="demo-login-panel">
