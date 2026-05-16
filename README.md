@@ -167,8 +167,6 @@ npm run test
 npm run build
 ```
 
-<<<<<<< HEAD
-=======
 With the local dev server running, run:
 
 ```bash
@@ -200,15 +198,12 @@ DATABASE_URL="postgresql://..."
 AUTH_SECRET="generated-secret"
 AUTH_GITHUB_ID="..."
 AUTH_GITHUB_SECRET="..."
-ADMIN_EMAILS="billmdevs@gmail.com,billmorrissonjr@gmail.com"
-USER_EMAILS="p.simpson@valsoftcorp.com"
 ALLOWED_EMAIL_DOMAINS="valsoftcorp.com"
 DEMO_AUTH="false"
 AUTH_TRUST_HOST="true"
 OPENAI_API_KEY=""
 OPENAI_MODEL="gpt-4.1-mini"
 ```
->>>>>>> 10aebd6 (Proper modifs)
 
 Deploy:
 
